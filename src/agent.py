@@ -41,7 +41,12 @@ class BoldSystemsAgent(IChatBioAgent):
             params: BaseModel,
             metadata: dict[str, Any] | None = None,
         ):
-        if os.environ.get("USE_LLM_PROXY", False):
+        llm_proxy = os.environ.get("USE_LLM_PROXY", "").strip().lower()
+        if llm_proxy == "true":
+            llm_proxy = True
+        else:
+            llm_proxy = False
+        if llm_proxy:
             if metadata is None:
                 raise ValueError("Metadata is required to set agent configuration.")
 

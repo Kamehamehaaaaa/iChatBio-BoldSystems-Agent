@@ -1,5 +1,5 @@
 import os
-from typing import Optional
+from typing import Optional, Any
 
 from pydantic import BaseModel
 
@@ -38,10 +38,10 @@ class BoldSystemsAgent(IChatBioAgent):
             context: ResponseContext, 
             request: str, 
             entrypoint: str, 
-            params: Optional[BaseModel],
-            metadata: Optional[dict] = None
+            params: BaseModel,
+            metadata: dict[str, Any] | None = None,
         ):
-        if os.environ.get("LLM_PROXY", False):
+        if os.environ.get("USE_LLM_PROXY", False):
             if metadata is None:
                 raise ValueError("Metadata is required to set agent configuration.")
 
@@ -55,7 +55,7 @@ class BoldSystemsAgent(IChatBioAgent):
 
             client = AsyncOpenAI(api_key=api_key, base_url=base_url)
         else:
-            client = AsyncOpenAI(api_key=utils.getValue("OPEN_API_KEY"), base_url=utils.getValue("OPENAI_BASE_URL"))
+            client = AsyncOpenAI(api_key=utils.getValue("OPENAI_API_KEY"), base_url=utils.getValue("OPENAI_BASE_URL"))
         instructor_client = instructor.patch(client)
         context.instructor_client = instructor_client
         await graph.run_pipeline(context, request)

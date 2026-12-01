@@ -1,4 +1,5 @@
 from state import BoldAgentState
+import os
 import utils
 from schema import responseModel
 from ichatbio.agent_response import IChatBioAgentProcess
@@ -19,7 +20,7 @@ async def interpret_intent(state: BoldAgentState):
         instructor_client = utils.add_client(state)
 
     req = await instructor_client.chat.completions.create(
-            model="gpt-4o-mini",
+            model=os.getenv("LLM", "gpt-5.1"),
             response_model=responseModel,
             messages=[
                 {"role": "system",

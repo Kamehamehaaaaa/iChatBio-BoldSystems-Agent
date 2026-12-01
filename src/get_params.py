@@ -37,12 +37,12 @@ async def run(request: str, context: ResponseContext):
                         "You are **responsible** for parsing user's natural language request into the params format and populate candidate_terms"
 
         
-        client = AsyncOpenAI(api_key=utils.getValue("OPEN_API_KEY"), base_url=utils.getValue("OPENAI_BASE_URL"))
+        client = AsyncOpenAI(api_key=utils.getValue("OPENAI_API_KEY"), base_url=utils.getValue("OPENAI_BASE_URL"))
     
         instructor_client = instructor.patch(client)
 
         req = await instructor_client.chat.completions.create(
-            model="gpt-4o-mini",
+            model=os.getenv("LLM", "gpt-5.1"),
             response_model=responseModel,
             messages=[
                 {"role": "system",

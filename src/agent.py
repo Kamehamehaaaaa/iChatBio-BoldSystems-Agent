@@ -56,7 +56,7 @@ class BoldSystemsAgent(IChatBioAgent):
                 raise ValueError("Metadata does not contain the required 'https://ichatbio.org/a2a/v1' key.")
 
             api_key = llm_proxy["temporary_llm_key"]
-            base_url = llm_proxy["ichatbio_base_url"]
+            base_url = llm_proxy["llm_api_url"]
 
             client = AsyncOpenAI(api_key=api_key, base_url=base_url)
         else:

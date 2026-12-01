@@ -20,7 +20,8 @@ async def interpret_intent(state: BoldAgentState):
         instructor_client = utils.add_client(state)
 
     req = await instructor_client.chat.completions.create(
-            model=os.getenv("LLM", "gpt-5.1"),
+            #model=os.getenv("LLM", "gpt-4o-mini"),
+            model="gpt-4o-mini",
             response_model=responseModel,
             messages=[
                 {"role": "system",

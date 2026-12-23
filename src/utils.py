@@ -8,6 +8,9 @@ import instructor
 import requests
 from urllib.parse import quote
 
+from ichatbio.agent_response import IChatBioAgentProcess
+import asyncio
+
 
 def getValue(key):
     value = os.getenv(key)
@@ -99,3 +102,43 @@ async def partial_term_resolver(partial_term):
         print("Failed in term resolution")
         print(e)
         return 0, {"message": "no partital matches found in Bold"}, url
+
+
+async def fetch_url(
+    url: str,
+    process: IChatBioAgentProcess,
+    timeout: int = 60
+) -> tuple[requests.Response | None, dict | None]:
+
+    await process.log(f"Sending request to: {url}")
+
+    try:
+        response = await asyncio.to_thread(
+            requests.get,
+            url,
+            timeout=(5, timeout)
+        )
+
+        await process.log(
+            f"Request completed with status code: {response.status_code}"
+        )
+
+        return response, None
+
+    except requests.exceptions.Timeout:
+        error = {
+            "error": "timeout",
+            "message": f"BOLD API request timed out.",
+            "url": url
+        }
+
+    except requests.exceptions.RequestException as e:
+        error = {
+            "error": "request_failed",
+            "message": str(e),
+            "url": url
+        }
+
+    await process.log("BOLD API request failed", data=error)
+
+    return None, error

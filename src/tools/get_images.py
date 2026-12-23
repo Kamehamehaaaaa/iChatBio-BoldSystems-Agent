@@ -13,19 +13,22 @@ async def get_images(state: BoldAgentState):
         return state
 
     process = state['process']
-    
-    await process.log("Fetching image data from Bold systems")
 
     encoded_seq = quote(state['query_id'])
 
     url = "https://portal.boldsystems.org" + "/api/images/" + encoded_seq
 
+    await process.log(f"Fetching image data from Bold systems using {url}")
+
     # state['urls'].append(url)
 
-    response = requests.get(url, timeout=10)
+    response, error = await utils.fetch_url(url=url, process=process)
+
+    if error is not None:
+        # state['session_active'] = False
+        return state
 
     code = response.status_code
-    # code = f"{response.status_code} {http.client.responses.get(response.status_code, '')}"
     await process.log(f"Images retrieved using {url} with status code {code}")
 
     response_json = response.json()

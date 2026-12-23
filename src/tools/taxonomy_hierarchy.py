@@ -12,15 +12,17 @@ async def taxonomy_hierarchy(state: BoldAgentState):
     
     process = state['process']
 
-    await process.log("Fetching taxonomy hierarchy from Bold systems")
-
     encoded_seq = quote(state['query_id'])
 
     url = "https://portal.boldsystems.org" + "/api/taxonomy/" + encoded_seq
 
     # state['urls'].append(url)
+    await process.log(f"Fetching taxonomy hierarchy from Bold systems using {url}")
 
-    response = requests.get(url, timeout=10)
+    response, error = await utils.fetch_url(url=url, process=process)
+
+    if error is not None:
+        return state
 
     code = response.status_code
     await process.log(f"Taxonomy summary fetched using url {url} with status code {code}")

@@ -13,16 +13,18 @@ async def generate_map(state: BoldAgentState):
         return state
 
     process = state['process']
-    
-    await process.log("Generating geographic map for collection records from Bold systems")
 
     encoded_seq = quote(state['query_id'])
 
     url = "https://portal.boldsystems.org" + "/api/maps/" + encoded_seq
 
-    # state['urls'].append(url)
+    await process.log(f"Generating geographic map for collection records from Bold systems using {url}")
 
-    response = requests.get(url, timeout=10)
+    response, error = await utils.fetch_url(url=url, process=process)
+
+    if error is not None:
+        # state['session_active'] = False
+        return state
 
     code = response.status_code
     # code = f"{response.status_code} {http.client.responses.get(response.status_code, '')}"

@@ -53,25 +53,28 @@ async def run(request: str, context: ResponseContext):
 
         params = req.model_dump(exclude_none=True, by_alias=True)
 
-        print(params)
-
         await process.log("params generated", data=params)
 
         # try:
         tokens = utils.params_to_token(params)
-        print(tokens)
         encoded_tokens = quote(tokens)
         url = "https://portal.boldsystems.org" + "/api/query/preprocessor?query=" + encoded_tokens
 
-        print(url)
+        await process.log(f"Parameter check using url: {url}")
 
-        response = requests.get(url, timeout=10)
+        response, error = await utils.fetch_url(url, process)
+
+        if error is not None:
+            return
+
+        # code = response.status_code
+        # response_json = response.json()
 
         code = f"{response.status_code} {http.client.responses.get(response.status_code, '')}"
 
         await process.log(f"Bold Systems data retrived successfully: {code}")
 
-        print(response.json())
+        # print(response.json())
 
         await process.create_artifact(
                 mimetype="application/json",

@@ -70,7 +70,12 @@ async def preprocess_terms(state: BoldAgentState):
 
     url = "https://portal.boldsystems.org" + "/api/query/preprocessor?query=" + encoded_tokens
     # state['urls'].append(url)
-    response = requests.get(url, timeout=10)
+    await process.log(f"Prceprocessing terms using {url}")
+    response, error = await utils.fetch_url(url=url, process=process)
+
+    if error is not None:
+        state['session_active'] = False
+        return state
 
     code = response.status_code
     # code = f"{response.status_code} {http.client.responses.get(response.status_code, '')}"

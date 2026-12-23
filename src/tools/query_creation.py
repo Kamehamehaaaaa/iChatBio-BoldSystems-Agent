@@ -1,6 +1,7 @@
 from state import BoldAgentState
 from urllib.parse import quote
 import requests
+import utils
 
 async def query_creation(state: BoldAgentState):
     # async with state["context"].begin_process(summary="Query preprocessor") as process:
@@ -20,11 +21,15 @@ async def query_creation(state: BoldAgentState):
 
     url = "https://portal.boldsystems.org" + "/api/query?query=" + encoded_seq + "&extent=full"
 
-    print(url)
-
     # state['urls'].append(url)
 
-    response = requests.get(url, timeout=10)
+    await process.log(f'Generating queryID using {url}')
+
+    response, error = await utils.fetch_url(url=url, process=process)
+
+    if error is not None:
+        state['session_active'] = False
+        return state
 
     code = response.status_code
     # code = f"{response.status_code} {http.client.responses.get(response.status_code, '')}"

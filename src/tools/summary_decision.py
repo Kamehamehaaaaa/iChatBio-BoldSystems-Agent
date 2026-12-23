@@ -3,6 +3,7 @@ from urllib.parse import quote
 from schema import responseModel
 from ichatbio.agent_response import IChatBioAgentProcess
 import requests
+import utils
 
 async def summary_decision(state: BoldAgentState):
     # async with state["context"].begin_process(summary="Summarizing query output") as process:
@@ -27,7 +28,10 @@ async def summary_decision(state: BoldAgentState):
     # print(url)
     # state['urls'].append(url)
 
-    response = requests.get(url, timeout=10)
+    response, error = await utils.fetch_url(url=url, process=process)
+
+    if error is not None:
+        return state
 
     code = response.status_code
     # code = f"{response.status_code} {http.client.responses.get(response.status_code, '')}"

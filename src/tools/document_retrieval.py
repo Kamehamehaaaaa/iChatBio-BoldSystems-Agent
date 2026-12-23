@@ -14,17 +14,20 @@ async def document_retrieval(state: BoldAgentState):
         return state
 
     process = state['process']
-    
-    await process.log("Fetching data from Bold systems")
 
     encoded_seq = quote(state['query_id'])
 
     url = f"https://portal.boldsystems.org/api/documents/{encoded_seq}/download?start={state['start']}&length={state['length']}"
 
-    response = requests.get(url, timeout=100)
+    await process.log(f"Fetching data from Bold systems using {url}")
+
+    response, error = await utils.fetch_url(url=url, process=process, timeout=100)
+
+    if error is not None:
+        # state['session_active'] = False
+        return state
 
     code = response.status_code
-    # code = f"{response.status_code} {http.client.responses.get(response.status_code, '')}"
     await process.log(f"Bold Systems data retrieved using url {url} with status code {code}")
 
 

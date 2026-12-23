@@ -10,6 +10,7 @@ from urllib.parse import quote
 
 from ichatbio.agent_response import IChatBioAgentProcess
 import asyncio
+import time
 
 
 def getValue(key):
@@ -107,20 +108,42 @@ async def partial_term_resolver(partial_term):
 async def fetch_url(
     url: str,
     process: IChatBioAgentProcess,
-    timeout: int = 60
+    timeout: int = 60,
+    log_interval: int = 10
 ) -> tuple[requests.Response | None, dict | None]:
 
     await process.log(f"Sending request to: {url}")
 
-    try:
-        response = await asyncio.to_thread(
+    start = time.monotonic()
+
+    task = asyncio.create_task(
+        asyncio.to_thread(
             requests.get,
             url,
             timeout=(5, timeout)
         )
+    )
+
+    try:
+        while not task.done():
+            done, _ = await asyncio.wait(
+                {task},
+                timeout=log_interval
+            )
+
+            if not done:
+                elapsed = int(time.monotonic() - start)
+
+                await process.log(
+                    f"Retrieving data from BOLD Systems... "
+                    f"({elapsed}s elapsed)"
+                )
+
+        response = await task
 
         await process.log(
-            f"Request completed with status code: {response.status_code}"
+            f"Request completed with status code "
+            f"{response.status_code}"
         )
 
         return response, None
@@ -128,7 +151,7 @@ async def fetch_url(
     except requests.exceptions.Timeout:
         error = {
             "error": "timeout",
-            "message": f"BOLD API request timed out.",
+            "message": "BOLD API request timed out.",
             "url": url
         }
 
